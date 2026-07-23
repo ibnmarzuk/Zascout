@@ -1,0 +1,8 @@
+{
+  "name": "ZAScout DAO",
+  "description": "Discover your next Web3 opportunity with AI. Aggregates Quests, Bounties, Gigs, and Grants across the Zero Authority DAO ecosystem.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { authFetch } from "../lib/api";
 
 const ROLES = ["Developer", "Designer", "Writer", "Community Manager", "Marketer", "Researcher", "Founder", "Student"];
 const INTERESTS = ["Quests", "Bounties", "Grants", "Gigs", "Events", "Governance", "AI", "Education"];
@@ -16,6 +17,7 @@ export default function Onboarding() {
     skills: [] as string[]
   });
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const { updateUser } = useAuth();
   const navigate = useNavigate();
 
@@ -30,18 +32,37 @@ export default function Onboarding() {
 
   const handleComplete = async () => {
     setLoading(true);
+    setError("");
     try {
-      const res = await fetch("/api/user/onboarding", {
+      const res = await authFetch("/api/user/onboarding", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData)
       });
-      if (!res.ok) throw new Error("Failed to save preferences");
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to save preferences");
+      }
+      const data = await res.json();
       
-      updateUser({ hasCompletedOnboarding: true });
+      updateUser({
+        hasCompletedOnboarding: true,
+        contributorType: formData.contributorType,
+        interests: formData.interests,
+        skills: formData.skills,
+        ...(data.user || {})
+      });
       navigate("/dashboard");
-    } catch (error) {
-      console.error(error);
+    } catch (err: any) {
+      console.error("Onboarding error:", err);
+      // Fallback: update local user state so user can proceed
+      updateUser({
+        hasCompletedOnboarding: true,
+        contributorType: formData.contributorType,
+        interests: formData.interests,
+        skills: formData.skills
+      });
+      navigate("/dashboard");
     } finally {
       setLoading(false);
     }

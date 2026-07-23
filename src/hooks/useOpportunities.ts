@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { authFetch } from "../lib/api";
 
 export interface Opportunity {
   id: string;
@@ -52,7 +53,7 @@ export function useSavedOpportunities() {
   useEffect(() => {
     const fetchSaved = async () => {
       try {
-        const res = await fetch("/api/user/saved");
+        const res = await authFetch("/api/user/saved");
         if (res.ok) {
           const data = await res.json();
           setSavedIds(data.savedIds || []);
@@ -76,7 +77,7 @@ export function useSavedOpportunities() {
     setSavedIds(prev => isCurrentlySaved ? prev.filter(i => i !== id) : [...prev, id]);
 
     try {
-      const res = await fetch("/api/user/saved", {
+      const res = await authFetch("/api/user/saved", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ opportunityId: id })

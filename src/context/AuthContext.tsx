@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { useWallet } from "./WalletContext";
+import { authFetch } from "../lib/api";
 
 interface User {
   id: string;
@@ -8,12 +9,15 @@ interface User {
   username?: string;
   email?: string;
   walletAddress?: string;
+  contributorType?: string;
+  skills?: string[];
+  interests?: string[];
 }
 
 interface AuthContextType {
   user: User | null;
   isLoading: boolean;
-  login: (userData: User) => void;
+  login: (userData: User, token?: string) => void;
   logout: () => Promise<void>;
   updateUser: (data: Partial<User>) => void;
 }
@@ -28,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const res = await fetch("/api/auth/me");
+        const res = await authFetch("/api/auth/me");
         if (res.ok) {
           const data = await res.json();
           setUser({ id: data.user._id, ...data.user });
@@ -48,14 +52,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (address && !user) {
         // We connected a wallet but don't have a user session yet. Let's try to wallet-login.
         try {
-          const res = await fetch("/api/auth/wallet-login", {
+          const res = await authFetch("/api/auth/wallet-login", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ address })
           });
           if (res.ok) {
             const data = await res.json();
-            setUser({ id: data.user.id, ...data.user });
+            if (data.token) localStorage.setItem("token", data.token);
+            setUser({ id: data.user.id || data.user._id, ...data.user });
           }
         } catch (e) {
           console.error("Wallet login failed", e);
@@ -65,13 +70,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     handleWalletAuth();
   }, [address, user]);
 
-  const login = (userData: User) => {
+  const login = (userData: User, token?: string) => {
+    if (token) {
+      localStorage.setItem("token", token);
+    }
     setUser(userData);
   };
 
   const logout = async () => {
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      await authFetch("/api/auth/logout", { method: "POST" });
+      localStorage.removeItem("token");
       setUser(null);
     } catch (error) {
       console.error("Logout failed", error);

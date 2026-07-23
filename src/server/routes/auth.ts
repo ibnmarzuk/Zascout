@@ -30,9 +30,9 @@ authRouter.post("/register", async (req, res) => {
     await user.save();
 
     const token = generateToken(user._id.toString());
-    res.cookie("token", token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict" });
+    res.cookie("token", token, { httpOnly: true, sameSite: "lax" });
 
-    res.json({ message: "Registration successful", user: { id: user._id, name: user.name, hasCompletedOnboarding: user.hasCompletedOnboarding } });
+    res.json({ message: "Registration successful", token, user: { id: user._id, name: user.name, hasCompletedOnboarding: user.hasCompletedOnboarding } });
   } catch (error) {
     console.error("Register Error:", error);
     res.status(500).json({ error: "Failed to register" });
@@ -54,9 +54,9 @@ authRouter.post("/login", async (req, res) => {
     }
 
     const token = generateToken(user._id.toString());
-    res.cookie("token", token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict" });
+    res.cookie("token", token, { httpOnly: true, sameSite: "lax" });
 
-    res.json({ message: "Login successful", user: { id: user._id, name: user.name, hasCompletedOnboarding: user.hasCompletedOnboarding } });
+    res.json({ message: "Login successful", token, user: { id: user._id, name: user.name, hasCompletedOnboarding: user.hasCompletedOnboarding } });
   } catch (error) {
     console.error("Login Error:", error);
     res.status(500).json({ error: "Failed to login" });
@@ -82,9 +82,9 @@ authRouter.post("/wallet-login", async (req, res) => {
     }
 
     const token = generateToken(user._id.toString());
-    res.cookie("token", token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict" });
+    res.cookie("token", token, { httpOnly: true, sameSite: "lax" });
 
-    res.json({ message: "Wallet login successful", user: { id: user._id, name: user.name, hasCompletedOnboarding: user.hasCompletedOnboarding } });
+    res.json({ message: "Wallet login successful", token, user: { id: user._id, name: user.name, hasCompletedOnboarding: user.hasCompletedOnboarding } });
   } catch (error) {
     console.error("Wallet Login Error:", error);
     res.status(500).json({ error: "Failed to login with wallet" });

@@ -31,7 +31,7 @@ export default function Signup() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
 
-      login(data.user);
+      login(data.user, data.token);
       navigate("/onboarding");
     } catch (err: any) {
       setError(err.message);

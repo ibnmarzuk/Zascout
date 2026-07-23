@@ -31,7 +31,7 @@ export default function Login() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
 
-      login(data.user);
+      login(data.user, data.token);
       navigate(from, { replace: true });
     } catch (err: any) {
       setError(err.message);
